@@ -1,22 +1,29 @@
+import "./App.css";
 import { useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import BuildingInfo from "./components/BuildingInfo";
 
-import GeoBuilding, {
+import { xzToLatLon } from "./utils/coordinates";
+import GeoBoundary from "./components/GeoBoundary";
+import TerrainMarker from "./components/TerrainMarker";
+import TerrainInfo from "./components/TerrainInfo";
 
-  getBuildingHeight,
-
-} from "./components/GeoBuilding";
-
+import GeoBuilding from "./components/GeoBuilding";
 import GeoRoad from "./components/GeoRoad";
+import Terrain from "./components/Terrain";
+import { loadTerrain } from "./utils/terrain";
+import ElevationLegend from "./components/ElevationLegend";
 
 function App() {
   const [buildings, setBuildings] = useState([]);
   const [roads, setRoads] = useState([]);
+  const [boundary, setBoundary] = useState([]);
+  const [terrain, setTerrain] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedBuilding, setSelectedBuilding] = useState(null);
+  const [selectedTerrain, setSelectedTerrain] = useState(null);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/campus-buildings.geojson`)
@@ -66,6 +73,61 @@ function App() {
       });
   }, []);
 
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}data/campus-boundary.geojson`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to load campus boundary");
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        setBoundary(data.features);
+        console.log("Boundary features loaded:", data.features.length);
+      })
+      .catch((error) => {
+        console.error("Boundary loading error:", error);
+      });
+  }, []);
+
+  useEffect(() => {
+    loadTerrain()
+      .then((data) => {
+        setTerrain(data);
+        console.log("Terrain loaded successfully");
+        console.log("Elevation points:", data.width * data.height);
+      })
+      .catch((error) => {
+        console.error("Terrain loading error:", error);
+      });
+  }, []);
+
+  function handleTerrainClick(point) {
+    if (!terrain) return;
+
+    const { x, y, z } = point;
+
+    const { lat, lon } = xzToLatLon(x, z);
+
+    const elevation = y + terrain.referenceElevation;
+
+    const location = {
+      latitude: lat,
+      longitude: lon,
+      elevation,
+      relativeHeight: y,
+      x,
+      y,
+      z,
+    };
+
+    setSelectedTerrain(location);
+    setSelectedBuilding(null);
+
+    
+  }
+
   return (
     <div style={{ width: "100vw", height: "100vh" }}>
       <Canvas
@@ -86,32 +148,50 @@ function App() {
           intensity={2}
         />
 
+        {boundary.map((feature, index) => (
+          <GeoBoundary
+            key={feature.id ?? index}
+            feature={feature}
+            terrain={terrain}
+          />
+        ))}
+
         {roads.map((road, index) => (
           <GeoRoad
             key={road.id ?? index}
             feature={road}
+            terrain={terrain}
           />
         ))}
 
-        {/* Ground */}
-        <mesh
-          rotation={[-Math.PI / 2, 0, 0]}
-          position={[0, -0.1, 0]}
-        >
-          <planeGeometry args={[3000, 3000]} />
 
-          <meshStandardMaterial color="#b8c9a8" />
-        </mesh>
+        {terrain ? (
+          <Terrain
+            terrain={terrain}
+            onTerrainClick={handleTerrainClick}
+          />
+        ) : (
+          <mesh
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, -0.1, 0]}
+          >
+            <planeGeometry args={[3000, 3000]} />
+            <meshStandardMaterial color="#b8c9a8" />
+          </mesh>
+        )}
 
-        {/* Actual geographical buildings */}
+
         {buildings.map((feature, index) => (
           <GeoBuilding
             key={feature.properties?.["@id"] || index}
             feature={feature}
+            terrain={terrain}
             selected={selectedBuilding === feature}
             onSelect={setSelectedBuilding}
           />
         ))}
+
+        <TerrainMarker location={selectedTerrain} />
 
         <OrbitControls
           enableDamping
@@ -122,12 +202,20 @@ function App() {
         />
       </Canvas>
 
+      <ElevationLegend terrain={terrain} />
+
+      <TerrainInfo
+        location={selectedTerrain}
+        terrain={terrain}
+        onClose={() => setSelectedTerrain(null)}
+      />
+
       <BuildingInfo
         building={selectedBuilding}
         onClose={() => setSelectedBuilding(null)}
       />
 
-      {/* Information panel */}
+
       <div
         style={{
           position: "absolute",
@@ -158,6 +246,30 @@ function App() {
         </p>
 
         <p>Road features: {roads.length}</p>
+        <p>
+          Campus boundary: {boundary.length > 0 ? "Loaded" : "Not loaded"}
+        </p>
+
+        <p>
+          Terrain: {terrain ? "Loaded" : "Not loaded"}
+        </p>
+
+        {terrain && (
+          <>
+            <p>
+              Elevation points: {terrain.width * terrain.height}
+            </p>
+
+            <p>
+              Elevation range: {terrain.minElevation}–{terrain.maxElevation} m
+            </p>
+
+            <p>
+              Elevation difference:{" "}
+              {terrain.maxElevation - terrain.minElevation} m
+            </p>
+          </>
+        )}
 
         <small>
           Data: © OpenStreetMap contributors

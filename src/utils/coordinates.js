@@ -1,6 +1,5 @@
 const EARTH_RADIUS = 6371000;
 
-// Local reference point near IIT Roorkee campus
 export const ORIGIN = {
   lat: 29.8665,
   lon: 77.8975,
@@ -8,6 +7,10 @@ export const ORIGIN = {
 
 const toRadians = (degrees) => {
   return degrees * (Math.PI / 180);
+};
+
+const toDegrees = (radians) => {
+  return radians * (180 / Math.PI);
 };
 
 export function latLonToXZ(lat, lon) {
@@ -22,4 +25,20 @@ export function latLonToXZ(lat, lon) {
   const z = -EARTH_RADIUS * deltaLat;
 
   return [x, z];
+}
+
+export function xzToLatLon(x, z) {
+  const lat =
+    ORIGIN.lat +
+    toDegrees(-z / EARTH_RADIUS);
+
+  const lon =
+    ORIGIN.lon +
+    toDegrees(
+      x /
+        (EARTH_RADIUS *
+          Math.cos(toRadians(ORIGIN.lat)))
+    );
+
+  return { lat, lon };
 }

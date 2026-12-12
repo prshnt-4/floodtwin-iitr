@@ -1,8 +1,55 @@
 import { useMemo } from "react";
 import { Line } from "@react-three/drei";
 import { latLonToXZ } from "../utils/coordinates";
+import { getTerrainHeight } from "../utils/terrain";
 
-function GeoRoad({ feature }) {
+function createRoadPoints(coordinates, terrain) {
+  const points = [];
+
+  function addPoint(lon, lat) {
+    const [x, z] = latLonToXZ(lat, lon);
+
+    const elevation = terrain
+      ? getTerrainHeight(terrain, lon, lat)
+      : 0;
+
+    points.push([x, (elevation ?? 0) + 0.3, z]);
+  }
+
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const [lon1, lat1] = coordinates[i];
+    const [lon2, lat2] = coordinates[i + 1];
+
+    const [x1, z1] = latLonToXZ(lat1, lon1);
+    const [x2, z2] = latLonToXZ(lat2, lon2);
+
+    const distance = Math.hypot(x2 - x1, z2 - z1);
+
+    const segments = Math.max(
+      1,
+      Math.ceil(distance / 5)
+    );
+
+    for (let j = 0; j < segments; j++) {
+      const t = j / segments;
+
+      const lon = lon1 + (lon2 - lon1) * t;
+      const lat = lat1 + (lat2 - lat1) * t;
+
+      addPoint(lon, lat);
+    }
+  }
+
+  if (coordinates.length > 0) {
+    const [lon, lat] = coordinates[coordinates.length - 1];
+
+    addPoint(lon, lat);
+  }
+
+  return points;
+}
+
+function GeoRoad({ feature, terrain }) {
   const highway = feature.properties?.highway;
 
   const lines = useMemo(() => {
@@ -19,13 +66,9 @@ function GeoRoad({ feature }) {
     }
 
     return coordinates.map((line) =>
-      line.map(([lon, lat]) => {
-        const [x, z] = latLonToXZ(lat, lon);
-
-        return [x, 0.15, z];
-      })
+      createRoadPoints(line, terrain)
     );
-  }, [feature]);
+  }, [feature, terrain]);
 
   const isPath = [
     "footway",

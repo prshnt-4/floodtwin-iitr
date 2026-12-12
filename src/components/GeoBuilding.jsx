@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import * as THREE from "three";
 import { latLonToXZ } from "../utils/coordinates";
+import { getTerrainHeight } from "../utils/terrain";
 
 export function getBuildingHeight(properties = {}) {
   const height = parseFloat(properties.height);
@@ -42,8 +43,28 @@ function createShape(polygon) {
   return shape;
 }
 
+function getPolygonElevation(polygon, terrain) {
+  if (!terrain) return 0;
+
+  const ring = polygon[0];
+
+  const elevations = ring
+    .map(([lon, lat]) =>
+      getTerrainHeight(terrain, lon, lat)
+    )
+    .filter(Number.isFinite);
+
+  if (elevations.length === 0) return 0;
+
+  return (
+    elevations.reduce((sum, value) => sum + value, 0) /
+    elevations.length
+  );
+}
+
 function GeoBuilding({
   feature,
+  terrain,
   selected = false,
   onSelect,
 }) {
@@ -56,16 +77,21 @@ function GeoBuilding({
 
     if (!geometry) return [];
 
+    let polygons = [];
+
     if (geometry.type === "Polygon") {
-      return [createShape(geometry.coordinates)];
+      polygons = [geometry.coordinates];
     }
 
     if (geometry.type === "MultiPolygon") {
-      return geometry.coordinates.map(createShape);
+      polygons = geometry.coordinates;
     }
 
-    return [];
-  }, [feature]);
+    return polygons.map((polygon) => ({
+      shape: createShape(polygon),
+      elevation: getPolygonElevation(polygon, terrain),
+    }));
+  }, [feature, terrain]);
 
   const extrudeSettings = useMemo(
     () => ({
@@ -98,9 +124,10 @@ function GeoBuilding({
         setHovered(false);
       }}
     >
-      {shapes.map((shape, index) => (
+      {shapes.map(({ shape, elevation }, index) => (
         <mesh
           key={index}
+          position={[0, elevation, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
         >
           <extrudeGeometry
