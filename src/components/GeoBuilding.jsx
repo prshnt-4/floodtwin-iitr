@@ -1,23 +1,17 @@
 import { useMemo, useState } from "react";
 import * as THREE from "three";
-import { latLonToXZ } from "../utils/coordinates";
-import { getTerrainHeight } from "../utils/terrain";
+import { latLonToXZ } from "../utils/coordinates.js";
+import {
+  getBuildingHeight,
+  getBuildingPolygons,
+  getPolygonTerrainHeight,
+  getBuildingBaseElevation,
+} from "../utils/buildings.js";
+import {
+  calculateBuildingFlood,
+} from "../utils/buildingFlood.js";
 
-export function getBuildingHeight(properties = {}) {
-  const height = parseFloat(properties.height);
-
-  if (Number.isFinite(height) && height > 0) {
-    return height;
-  }
-
-  const levels = parseFloat(properties["building:levels"]);
-
-  if (Number.isFinite(levels) && levels > 0) {
-    return levels * 3;
-  }
-
-  return 9;
-}
+export { getBuildingHeight } from "../utils/buildings.js";
 
 function ringToPoints(ring) {
   return ring.map(([lon, lat]) => {
@@ -43,28 +37,11 @@ function createShape(polygon) {
   return shape;
 }
 
-function getPolygonElevation(polygon, terrain) {
-  if (!terrain) return 0;
-
-  const ring = polygon[0];
-
-  const elevations = ring
-    .map(([lon, lat]) =>
-      getTerrainHeight(terrain, lon, lat)
-    )
-    .filter(Number.isFinite);
-
-  if (elevations.length === 0) return 0;
-
-  return (
-    elevations.reduce((sum, value) => sum + value, 0) /
-    elevations.length
-  );
-}
-
 function GeoBuilding({
   feature,
   terrain,
+  waterElevation,
+  visualizationMode = "elevation",
   selected = false,
   onSelect,
 }) {
@@ -72,24 +49,30 @@ function GeoBuilding({
 
   const height = getBuildingHeight(feature.properties);
 
+  const groundElevation = useMemo(
+    () => getBuildingBaseElevation(feature, terrain),
+    [feature, terrain]
+  );
+
+  const flood = useMemo(
+    () =>
+      calculateBuildingFlood(
+        groundElevation,
+        height,
+        waterElevation
+      ),
+    [groundElevation, height, waterElevation]
+  );
+
   const shapes = useMemo(() => {
-    const geometry = feature.geometry;
-
-    if (!geometry) return [];
-
-    let polygons = [];
-
-    if (geometry.type === "Polygon") {
-      polygons = [geometry.coordinates];
-    }
-
-    if (geometry.type === "MultiPolygon") {
-      polygons = geometry.coordinates;
-    }
+    const polygons = getBuildingPolygons(feature);
 
     return polygons.map((polygon) => ({
       shape: createShape(polygon),
-      elevation: getPolygonElevation(polygon, terrain),
+      elevation: getPolygonTerrainHeight(
+        polygon,
+        terrain
+      ),
     }));
   }, [feature, terrain]);
 
@@ -102,11 +85,19 @@ function GeoBuilding({
     [height]
   );
 
-  const color = selected
-    ? "#2563eb"
-    : hovered
-      ? "#f59e0b"
-      : "#c4a484";
+  let color = "#c4a484";
+
+  if (visualizationMode === "flood") {
+    color = flood?.color ?? "#94a3b8";
+  }
+
+  if (hovered) {
+    color = "#f59e0b";
+  }
+
+  if (selected) {
+    color = "#facc15";
+  }
 
   if (shapes.length === 0) return null;
 

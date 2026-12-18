@@ -12,18 +12,33 @@ import TerrainInfo from "./components/TerrainInfo";
 import GeoBuilding from "./components/GeoBuilding";
 import GeoRoad from "./components/GeoRoad";
 import Terrain from "./components/Terrain";
+
 import { loadTerrain } from "./utils/terrain";
 import ElevationLegend from "./components/ElevationLegend";
+import FloodLegend from "./components/FloodLegend";
+
+import WaterSurface from "./components/WaterSurface";
+import FloodControl from "./components/FloodControl";
+import AnalyticsPanel from "./components/AnalyticsPanel";
 
 function App() {
   const [buildings, setBuildings] = useState([]);
   const [roads, setRoads] = useState([]);
   const [boundary, setBoundary] = useState([]);
+
+
+  const [waterElevation, setWaterElevation] = useState(265);
   const [terrain, setTerrain] = useState(null);
   const [loading, setLoading] = useState(true);
+
+
   const [error, setError] = useState(null);
   const [selectedBuilding, setSelectedBuilding] = useState(null);
   const [selectedTerrain, setSelectedTerrain] = useState(null);
+
+  const [visualizationMode, setVisualizationMode] = useState("elevation");
+
+
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/campus-buildings.geojson`)
@@ -125,7 +140,7 @@ function App() {
     setSelectedTerrain(location);
     setSelectedBuilding(null);
 
-    
+
   }
 
   return (
@@ -169,6 +184,8 @@ function App() {
           <Terrain
             terrain={terrain}
             onTerrainClick={handleTerrainClick}
+            waterElevation={waterElevation}
+            visualizationMode={visualizationMode}
           />
         ) : (
           <mesh
@@ -186,10 +203,22 @@ function App() {
             key={feature.properties?.["@id"] || index}
             feature={feature}
             terrain={terrain}
+            waterElevation={waterElevation}
+            visualizationMode={visualizationMode}
             selected={selectedBuilding === feature}
-            onSelect={setSelectedBuilding}
+            onSelect={(feature) => {
+              setSelectedTerrain(null);
+              setSelectedBuilding(feature);
+            }}
           />
         ))}
+
+        {visualizationMode === "elevation" && (
+          <WaterSurface
+            terrain={terrain}
+            waterElevation={waterElevation}
+          />
+        )}
 
         <TerrainMarker location={selectedTerrain} />
 
@@ -202,16 +231,60 @@ function App() {
         />
       </Canvas>
 
-      <ElevationLegend terrain={terrain} />
+      <div className="visualization-control">
+        <button
+          className={
+            visualizationMode === "elevation" ? "active" : ""
+          }
+          onClick={() => setVisualizationMode("elevation")}
+        >
+          Terrain Elevation
+        </button>
+
+        <button
+          className={
+            visualizationMode === "flood" ? "active" : ""
+          }
+          onClick={() => setVisualizationMode("flood")}
+        >
+          Flood Depth
+        </button>
+      </div>
+
+      {visualizationMode === "elevation" ? (
+        <ElevationLegend terrain={terrain} />
+      ) : (
+        <FloodLegend />
+      )}
+
+      {!selectedBuilding && (
+        <FloodControl
+          terrain={terrain}
+          waterElevation={waterElevation}
+          setWaterElevation={setWaterElevation}
+        />
+      )}
+
+      {!selectedTerrain && !selectedBuilding && (
+      
+      <AnalyticsPanel
+        terrain={terrain}
+        buildings={buildings}
+        waterElevation={waterElevation}
+      />
+)}
 
       <TerrainInfo
         location={selectedTerrain}
         terrain={terrain}
+        waterElevation={waterElevation}
         onClose={() => setSelectedTerrain(null)}
       />
 
       <BuildingInfo
         building={selectedBuilding}
+        terrain={terrain}
+        waterElevation={waterElevation}
         onClose={() => setSelectedBuilding(null)}
       />
 
@@ -270,6 +343,10 @@ function App() {
             </p>
           </>
         )}
+
+        <p>
+          Water elevation: {waterElevation.toFixed(2)} m
+        </p>
 
         <small>
           Data: © OpenStreetMap contributors
