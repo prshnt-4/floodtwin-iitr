@@ -1,6 +1,8 @@
 import "./App.css";
 import { useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
+
+import RoadFloodLegend from "./components/RoadFloodLegend";
 import { OrbitControls } from "@react-three/drei";
 import BuildingInfo from "./components/BuildingInfo";
 
@@ -21,6 +23,8 @@ import WaterSurface from "./components/WaterSurface";
 import FloodControl from "./components/FloodControl";
 import AnalyticsPanel from "./components/AnalyticsPanel";
 
+import RoadInfo from "./components/RoadInfo";
+
 function App() {
   const [buildings, setBuildings] = useState([]);
   const [roads, setRoads] = useState([]);
@@ -36,8 +40,9 @@ function App() {
   const [selectedBuilding, setSelectedBuilding] = useState(null);
   const [selectedTerrain, setSelectedTerrain] = useState(null);
 
-  const [visualizationMode, setVisualizationMode] = useState("elevation");
 
+  const [visualizationMode, setVisualizationMode] = useState("elevation");
+  const [selectedRoad, setSelectedRoad] = useState(null);
 
 
   useEffect(() => {
@@ -139,7 +144,7 @@ function App() {
 
     setSelectedTerrain(location);
     setSelectedBuilding(null);
-
+    setSelectedRoad(null);
 
   }
 
@@ -176,9 +181,16 @@ function App() {
             key={road.id ?? index}
             feature={road}
             terrain={terrain}
+            waterElevation={waterElevation}
+            visualizationMode={visualizationMode}
+            selected={selectedRoad === road}
+            onSelect={(road) => {
+              setSelectedBuilding(null);
+              setSelectedTerrain(null);
+              setSelectedRoad(road);
+            }}
           />
         ))}
-
 
         {terrain ? (
           <Terrain
@@ -208,6 +220,7 @@ function App() {
             selected={selectedBuilding === feature}
             onSelect={(feature) => {
               setSelectedTerrain(null);
+              setSelectedRoad(null);
               setSelectedBuilding(feature);
             }}
           />
@@ -254,10 +267,13 @@ function App() {
       {visualizationMode === "elevation" ? (
         <ElevationLegend terrain={terrain} />
       ) : (
-        <FloodLegend />
+        <>
+          <FloodLegend />
+          <RoadFloodLegend />
+        </>
       )}
 
-      {!selectedBuilding && (
+      {!selectedBuilding && !selectedRoad && (
         <FloodControl
           terrain={terrain}
           waterElevation={waterElevation}
@@ -265,14 +281,14 @@ function App() {
         />
       )}
 
-      {!selectedTerrain && !selectedBuilding && (
-      
-      <AnalyticsPanel
-        terrain={terrain}
-        buildings={buildings}
-        waterElevation={waterElevation}
-      />
-)}
+      {!selectedTerrain && !selectedBuilding && !selectedRoad && (
+
+        <AnalyticsPanel
+          terrain={terrain}
+          buildings={buildings}
+          waterElevation={waterElevation}
+        />
+      )}
 
       <TerrainInfo
         location={selectedTerrain}
@@ -286,6 +302,13 @@ function App() {
         terrain={terrain}
         waterElevation={waterElevation}
         onClose={() => setSelectedBuilding(null)}
+      />
+
+      <RoadInfo
+        road={selectedRoad}
+        terrain={terrain}
+        waterElevation={waterElevation}
+        onClose={() => setSelectedRoad(null)}
       />
 
 
