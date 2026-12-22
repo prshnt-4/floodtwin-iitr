@@ -24,6 +24,8 @@ import FloodControl from "./components/FloodControl";
 import AnalyticsPanel from "./components/AnalyticsPanel";
 
 import RoadInfo from "./components/RoadInfo";
+import ScenarioPanel from "./components/ScenarioPanel";
+import useScenarios from "./hooks/useScenarios";
 
 function App() {
   const [buildings, setBuildings] = useState([]);
@@ -43,6 +45,16 @@ function App() {
 
   const [visualizationMode, setVisualizationMode] = useState("elevation");
   const [selectedRoad, setSelectedRoad] = useState(null);
+  const {
+  scenarios,
+  error: scenarioError,
+  addScenario,
+  renameScenario,
+  deleteScenario,
+  getScenario,
+  clearScenarios,
+  clearError,
+} = useScenarios(terrain);
 
 
   useEffect(() => {
@@ -122,6 +134,19 @@ function App() {
         console.error("Terrain loading error:", error);
       });
   }, []);
+
+  function handleLoadScenario(id) {
+  const scenario = getScenario(id);
+
+  if (!scenario) return false;
+
+  setWaterElevation(scenario.waterElevation);
+  setSelectedBuilding(null);
+  setSelectedTerrain(null);
+  setSelectedRoad(null);
+
+  return true;
+}
 
   function handleTerrainClick(point) {
     if (!terrain) return;
@@ -281,13 +306,28 @@ function App() {
         />
       )}
 
+      {terrain && !selectedBuilding && !selectedRoad && !selectedTerrain && (
+  <ScenarioPanel
+    scenarios={scenarios}
+    error={scenarioError}
+    waterElevation={waterElevation}
+    onSave={addScenario}
+    onLoad={handleLoadScenario}
+    onRename={renameScenario}
+    onDelete={deleteScenario}
+    onClear={clearScenarios}
+    onClearError={clearError}
+  />
+)}
+
       {!selectedTerrain && !selectedBuilding && !selectedRoad && (
 
-        <AnalyticsPanel
-          terrain={terrain}
-          buildings={buildings}
-          waterElevation={waterElevation}
-        />
+       <AnalyticsPanel
+  terrain={terrain}
+  buildings={buildings}
+  roads={roads}
+  waterElevation={waterElevation}
+/>
       )}
 
       <TerrainInfo
