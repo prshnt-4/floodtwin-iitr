@@ -1,10 +1,12 @@
 import { useState } from "react";
 import FloodStats from "./FloodStats";
 import BuildingStats from "./BuildingStats";
+import RoadStats from "./RoadStats";
 
 function AnalyticsPanel({
   terrain,
   buildings,
+  roads,
   waterElevation,
 }) {
   const [activeTab, setActiveTab] = useState("terrain");
@@ -39,17 +41,36 @@ function AnalyticsPanel({
         >
           Buildings
         </button>
+
+        <button
+          className={
+            activeTab === "roads" ? "active" : ""
+          }
+          onClick={() => setActiveTab("roads")}
+        >
+          Roads
+        </button>
       </div>
 
       <div className="analytics-panel-content">
-        {activeTab === "terrain" ? (
+        {activeTab === "terrain" && (
           <FloodStats
             terrain={terrain}
             waterElevation={waterElevation}
           />
-        ) : (
+        )}
+
+        {activeTab === "buildings" && (
           <BuildingStats
             buildings={buildings}
+            terrain={terrain}
+            waterElevation={waterElevation}
+          />
+        )}
+
+        {activeTab === "roads" && (
+          <RoadStats
+            roads={roads}
             terrain={terrain}
             waterElevation={waterElevation}
           />
