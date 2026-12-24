@@ -10,6 +10,7 @@ function ScenarioPanel({
   onDelete,
   onClear,
   onClearError,
+  onCompare,
 }) {
   const [expanded, setExpanded] = useState(false);
   const [name, setName] = useState("");
@@ -206,6 +207,13 @@ function ScenarioPanel({
           )}
 
           <div className="scenario-footer">
+            <button
+              className="comparison-open-button"
+              onClick={onCompare}
+              disabled={scenarios.length < 2}
+            >
+              Compare Scenarios
+            </button>
             Scenarios are stored locally in your browser.
             <br />
             Static elevation-based flood simulations.

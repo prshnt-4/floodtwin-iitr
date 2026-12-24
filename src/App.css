@@ -1203,3 +1203,595 @@
   font-size: 10px;
   line-height: 1.6;
 }
+
+
+.comparison-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(5px);
+  box-sizing: border-box;
+}
+
+.comparison-dashboard {
+  width: 100%;
+  max-width: 1400px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.comparison-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 24px 28px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.comparison-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.comparison-header p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.comparison-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.comparison-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.comparison-selection {
+  padding: 20px 28px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.comparison-selection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.comparison-selection-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.comparison-selection-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.comparison-selection-actions button {
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.comparison-selection-actions button:hover {
+  background: #f1f5f9;
+}
+
+.comparison-scenario-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.comparison-scenario-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+  max-width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.comparison-scenario-option.selected {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
+.comparison-scenario-option input {
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+
+.comparison-scenario-option div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.comparison-scenario-option strong {
+  font-size: 13px;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.comparison-scenario-option span {
+  font-size: 12px;
+  color: #0284c7;
+  font-weight: 600;
+}
+
+.comparison-selection-count {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.comparison-table-wrapper {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 28px;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.comparison-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 16px;
+  background: #0f172a;
+  color: #ffffff;
+  text-align: center;
+  min-width: 140px;
+}
+
+.comparison-table thead th:first-child {
+  text-align: left;
+  min-width: 220px;
+  border-top-left-radius: 8px;
+}
+
+.comparison-table thead th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.comparison-table thead strong {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.comparison-table thead span {
+  display: block;
+  margin-top: 6px;
+  color: #7dd3fc;
+  font-size: 11px;
+}
+
+.comparison-table tbody th,
+.comparison-table tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.comparison-table tbody th {
+  text-align: left;
+  font-weight: 500;
+  color: #475569;
+}
+
+.comparison-table tbody td {
+  text-align: center;
+  color: #0f172a;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.comparison-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.comparison-table tbody tr:hover {
+  background: #eff6ff;
+}
+
+.comparison-table .comparison-section-row th {
+  padding: 11px 16px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.comparison-empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.comparison-footer {
+  padding: 14px 28px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.comparison-open-button {
+  width: 100%;
+  padding: 11px 16px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.comparison-open-button:hover {
+  background: #1e40af;
+}
+
+.comparison-open-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .comparison-overlay {
+    padding: 8px;
+  }
+
+  .comparison-dashboard {
+    max-height: 95vh;
+    border-radius: 12px;
+  }
+
+  .comparison-header,
+  .comparison-selection,
+  .comparison-table-wrapper,
+  .comparison-footer {
+    padding: 14px;
+  }
+
+  .comparison-header h2 {
+    font-size: 18px;
+  }
+
+  .comparison-scenario-option {
+    min-width: 120px;
+    padding: 10px;
+  }
+
+  .comparison-table {
+    font-size: 11px;
+  }
+}
+
+
+.scenario-difference,
+.scenario-charts {
+  padding: 24px 0;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 24px;
+}
+
+.difference-header h3,
+.charts-header h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.difference-header p,
+.charts-header p {
+  margin: 7px 0 20px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.difference-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.difference-selectors label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.difference-selectors label span {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.difference-selectors select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.difference-selectors select:focus {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.difference-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  color: #64748b;
+  font-size: 24px;
+}
+
+.difference-summary {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.difference-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.difference-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.difference-card span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.difference-value {
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.difference-value.increase {
+  color: #dc2626;
+}
+
+.difference-value.decrease {
+  color: #16a34a;
+}
+
+.difference-value.neutral {
+  color: #64748b;
+}
+
+.difference-note,
+.charts-note {
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.difference-empty {
+  padding: 24px;
+  background: #f8fafc;
+  border-radius: 8px;
+  color: #64748b;
+  text-align: center;
+  font-size: 13px;
+}
+
+.comparison-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.comparison-chart {
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  min-width: 0;
+}
+
+.comparison-chart h4 {
+  margin: 0 0 20px;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chart-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 14px;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.chart-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chart-row-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-scenario-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chart-scenario-label strong {
+  color: #334155;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.chart-scenario-label span {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.chart-row-header > strong {
+  color: #0f172a;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.chart-track {
+  height: 14px;
+  width: 100%;
+  background: #e2e8f0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.chart-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.3s ease;
+}
+
+@media (max-width: 1100px) {
+  .comparison-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .difference-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .difference-selectors {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .difference-arrow {
+    height: 24px;
+    transform: rotate(90deg);
+  }
+
+  .difference-card {
+    padding: 14px;
+  }
+
+  .comparison-chart {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .difference-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-fill {
+    transition: none;
+  }
+}

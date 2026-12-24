@@ -27,6 +27,8 @@ import RoadInfo from "./components/RoadInfo";
 import ScenarioPanel from "./components/ScenarioPanel";
 import useScenarios from "./hooks/useScenarios";
 
+import ScenarioComparison from "./components/ScenarioComparison";
+
 function App() {
   const [buildings, setBuildings] = useState([]);
   const [roads, setRoads] = useState([]);
@@ -45,16 +47,9 @@ function App() {
 
   const [visualizationMode, setVisualizationMode] = useState("elevation");
   const [selectedRoad, setSelectedRoad] = useState(null);
-  const {
-  scenarios,
-  error: scenarioError,
-  addScenario,
-  renameScenario,
-  deleteScenario,
-  getScenario,
-  clearScenarios,
-  clearError,
-} = useScenarios(terrain);
+  const { scenarios, error: scenarioError, addScenario, renameScenario, deleteScenario, getScenario, clearScenarios, clearError, } = useScenarios(terrain);
+
+  const [showComparison, setShowComparison] = useState(false);
 
 
   useEffect(() => {
@@ -136,17 +131,17 @@ function App() {
   }, []);
 
   function handleLoadScenario(id) {
-  const scenario = getScenario(id);
+    const scenario = getScenario(id);
 
-  if (!scenario) return false;
+    if (!scenario) return false;
 
-  setWaterElevation(scenario.waterElevation);
-  setSelectedBuilding(null);
-  setSelectedTerrain(null);
-  setSelectedRoad(null);
+    setWaterElevation(scenario.waterElevation);
+    setSelectedBuilding(null);
+    setSelectedTerrain(null);
+    setSelectedRoad(null);
 
-  return true;
-}
+    return true;
+  }
 
   function handleTerrainClick(point) {
     if (!terrain) return;
@@ -307,27 +302,38 @@ function App() {
       )}
 
       {terrain && !selectedBuilding && !selectedRoad && !selectedTerrain && (
-  <ScenarioPanel
-    scenarios={scenarios}
-    error={scenarioError}
-    waterElevation={waterElevation}
-    onSave={addScenario}
-    onLoad={handleLoadScenario}
-    onRename={renameScenario}
-    onDelete={deleteScenario}
-    onClear={clearScenarios}
-    onClearError={clearError}
-  />
-)}
+        <ScenarioPanel
+          scenarios={scenarios}
+          error={scenarioError}
+          waterElevation={waterElevation}
+          onSave={addScenario}
+          onLoad={handleLoadScenario}
+          onRename={renameScenario}
+          onDelete={deleteScenario}
+          onClear={clearScenarios}
+          onClearError={clearError}
+          onCompare={() => setShowComparison(true)}
+        />
+      )}
+
+      {showComparison && terrain && (
+        <ScenarioComparison
+          scenarios={scenarios}
+          terrain={terrain}
+          buildings={buildings}
+          roads={roads}
+          onClose={() => setShowComparison(false)}
+        />
+      )}
 
       {!selectedTerrain && !selectedBuilding && !selectedRoad && (
 
-       <AnalyticsPanel
-  terrain={terrain}
-  buildings={buildings}
-  roads={roads}
-  waterElevation={waterElevation}
-/>
+        <AnalyticsPanel
+          terrain={terrain}
+          buildings={buildings}
+          roads={roads}
+          waterElevation={waterElevation}
+        />
       )}
 
       <TerrainInfo
